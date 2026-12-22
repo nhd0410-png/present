@@ -1,693 +1,246 @@
-<!DOCTYPE html>
-<html lang="vi">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đấu Trường Vũ Trụ - Unit 4 Vocabulary & Past Progressive (When / While)</title>
-    <style>
-        :root {
-            --bg-color: #020010;
-            --container-bg: rgba(6, 4, 32, 0.85);
-            --text-color: #fff;
-            --accent-color: #ffeb3b;
-            --border-neon: #00fff0;
-            --correct-color: #00ff87;
-            --wrong-color: #ff4b5c;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-color);
-            background-image: 
-                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
-                radial-gradient(white, rgba(255,255,255,.1) 1px, transparent 30px),
-                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
-            background-size: 550px 550px, 350px 350px, 250px 250px;
-            background-position: 0 0, 40px 60px, 130px 270px;
-            color: var(--text-color);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-            padding: 10px;
-            overflow-x: hidden;
-        }
-
-        #laser-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        #quiz-container {
-            width: 100%;
-            max-width: 950px;
-            background: var(--container-bg);
-            border: 3px solid var(--border-neon);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 0 30px rgba(0, 255, 240, 0.2);
-            position: relative;
-            backdrop-filter: blur(8px);
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            z-index: 1;
-        }
-
-        .header-title {
-            color: var(--accent-color);
-            font-size: 2.2rem;
-            text-shadow: 0 0 12px rgba(255, 235, 59, 0.6);
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            font-weight: 900;
-            letter-spacing: 2px;
-            text-align: center;
-        }
-
-        .progress-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 1.1rem;
-            color: #00fff0;
-            margin-bottom: 10px;
-            font-weight: bold;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .question-box {
-            background: rgba(13, 17, 43, 0.9);
-            border: 2px solid #fff;
-            border-radius: 12px;
-            padding: 25px;
-            font-size: 1.25rem;
-            line-height: 1.6;
-            margin-bottom: 15px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
-
-        .mcq-options-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 15px;
-        }
-
-        .mcq-btn {
-            background: rgba(10, 12, 38, 0.95);
-            border: 2px solid var(--border-neon);
-            color: #fff;
-            padding: 14px 18px;
-            border-radius: 8px;
-            font-size: 1.05rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease-in-out;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-        }
-
-        .mcq-btn:hover:not(:disabled) {
-            background: #00fff0;
-            color: #000;
-            transform: translateY(-2px);
-            box-shadow: 0 0 12px #00fff0;
-        }
-
-        .mcq-btn:disabled {
-            cursor: not-allowed;
-            opacity: 0.8;
-        }
-
-        .mcq-btn.correct-choice {
-            background: var(--correct-color) !important;
-            color: #000 !important;
-            border-color: var(--correct-color) !important;
-            font-weight: bold;
-        }
-
-        .mcq-btn.wrong-choice {
-            background: var(--wrong-color) !important;
-            color: #fff !important;
-            border-color: var(--wrong-color) !important;
-        }
-
-        .battle-deck {
-            display: grid;
-            grid-template-columns: 1fr 180px;
-            gap: 15px;
-            margin-top: 20px;
-            min-height: 140px;
-            align-items: stretch;
-        }
-
-        .space-arena {
-            background: rgba(0, 0, 0, 0.4);
-            border: 2px dashed rgba(0, 255, 240, 0.3);
-            border-radius: 10px;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-
-        .spaceship-container {
-            position: relative;
-            width: 70px;
-            height: 70px;
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 5;
-        }
-
-        .spaceship-svg {
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 0 8px rgba(0, 255, 240, 0.6));
-        }
-
-        .powerup-cockpit {
-            border: 2px solid var(--border-neon);
-            background: rgba(10, 12, 38, 0.9);
-            border-radius: 10px;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 12px;
-            box-shadow: inset 0 0 15px rgba(0, 255, 240, 0.2);
-        }
-
-        .cockpit-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            color: var(--border-neon);
-            letter-spacing: 1px;
-            text-align: center;
-            margin-bottom: -4px;
-            font-weight: bold;
-        }
-
-        .lifeline-btn {
-            background: linear-gradient(135deg, #0d1b3e, #162a65);
-            border: 1px solid #00fff0;
-            color: white;
-            padding: 10px 5px;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 0.85rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
-        }
-
-        .lifeline-btn:hover:not(:disabled) {
-            background: #00fff0;
-            color: black;
-            box-shadow: 0 0 10px #00fff0;
-        }
-
-        .lifeline-btn:disabled {
-            background: #111 !important;
-            border-color: #333 !important;
-            color: #555 !important;
-            cursor: not-allowed;
-        }
-
-        .lifeline-count {
-            background: var(--accent-color);
-            color: black;
-            border-radius: 3px;
-            padding: 1px 5px;
-            font-size: 0.75rem;
-            font-weight: 900;
-        }
-
-        #status-message {
-            min-height: 35px;
-            margin-top: 10px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: var(--accent-color);
-            text-align: center;
-        }
-
-        .action-btn {
-            background: linear-gradient(to right, #00b4db, #0083b0);
-            border: none;
-            border-radius: 4px;
-            padding: 12px 30px;
-            color: #fff;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            margin: 15px auto 0 auto;
-            display: none;
-            box-shadow: 0 0 15px rgba(0, 180, 219, 0.4);
-        }
-
-        .screen { display: none; }
-        .active-screen { display: block; }
-
-        .intro-rules {
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-            text-align: left;
-            border-left: 4px solid var(--accent-color);
-            line-height: 1.7;
-            font-size: 0.95rem;
-        }
-
-        .start-game-btn, .control-btn {
-            background: linear-gradient(135deg, #00ff87, #60efff);
-            border: none;
-            border-radius: 4px;
-            padding: 15px 40px;
-            color: #000;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 0 20px rgba(0, 255, 135, 0.4);
-            transition: transform 0.2s;
-        }
-
-        .control-btn { font-size: 1rem; padding: 12px 25px; }
-        .control-btn.blue { background: linear-gradient(135deg, #00b4db, #0083b0); color: #fff; }
-
-        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
-        .history-container { text-align: left; max-height: 350px; overflow-y: auto; margin-top: 20px; }
-        .history-item { background: rgba(255, 255, 255, 0.03); padding: 15px; margin-bottom: 10px; border-radius: 6px; border-left: 4px solid #fff; }
-        .history-item.history-correct { border-left-color: var(--correct-color); }
-        .history-item.history-wrong { border-left-color: var(--wrong-color); }
-
-        .heart-icon { color: #ff4b5c; font-size: 1.4rem; }
-
-        @media (max-width: 600px) {
-            .mcq-options-grid { grid-template-columns: 1fr; }
-            .battle-deck { grid-template-columns: 1fr; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bar Chart Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1e293b;--orange:#fb923c;--yellow:#facc15;--green:#4ade80;--red:#ef4444;--blue:#3b82f6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--ink);font:700 15px/1.4 Nunito,sans-serif;background:linear-gradient(180deg,#60a5fa 0%,#bae6fd 45%,#fef08a 100%) fixed}
+main{position:relative;z-index:1;max-width:760px;margin:auto;padding:12px 12px 40px}
+h1,h2,button,#where,#score{font-family:Fredoka,Nunito,sans-serif}
+h1{font-size:19px;margin:0}
+h2{font-size:17px;display:inline-block;background:var(--yellow);border:3px solid var(--ink);border-radius:999px;padding:4px 14px;box-shadow:0 4px 0 var(--ink);margin:4px 0 14px}
+.card,#game,#end{background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.badge{display:flex;gap:8px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:6px 12px}
+#top{display:flex;justify-content:space-between;gap:8px;margin:0 0 8px;font-weight:700}
+#top span{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 12px}
+button{font-size:15px;font-weight:600;color:var(--ink);background:#fff;border:3.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:8px 14px;cursor:pointer;transition:transform .08s,box-shadow .08s}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{cursor:default}
+#go,#next{background:var(--green);font-size:17px}
+#sound{background:#7dd3fc}
+.send{background:var(--orange);font-size:17px}
+.opt{display:block;width:100%;text-align:left;margin:10px 0}
+.right{background:var(--green)!important}
+.wrong{background:#fca5a5!important;animation:shake .4s}
+.chip{margin:4px;background:#fef9c3}
+#slot{min-height:56px;border:3px dashed var(--ink);border-radius:16px;background:#f1f5f9;margin:8px 0 12px;padding:2px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:200px;background:#fffef7;border:3px solid var(--ink);border-radius:16px;padding:8px 8px 40px;margin:6px 0 14px}
+.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+button.col{border:0;border-radius:10px;box-shadow:none!important;padding:0;background:none}
+.bar{width:75%;border:3px solid var(--ink);border-radius:10px 10px 0 0;background:var(--orange);transition:height .2s}
+.col:nth-child(5n+2) .bar{background:var(--blue)}.col:nth-child(5n+3) .bar{background:var(--green)}.col:nth-child(5n+4) .bar{background:var(--yellow)}.col:nth-child(5n) .bar{background:var(--red)}
+button.col:hover:not(:disabled) .bar,button.col:focus-visible .bar{filter:brightness(1.15);border-width:5px}
+.lab{position:absolute;bottom:-34px;width:100%;text-align:center;font-size:11px;line-height:1.1}
+.val{font-size:13px}
+.box{background:#e0f2fe;border:3px solid var(--ink);border-radius:16px;padding:10px}
+label{display:block;margin-top:10px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);padding:10px;border:3px solid var(--ink);border-radius:14px}
+textarea{background:#f1f5f9;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--orange)}
+#fb{margin:14px 0 10px;font-size:16px}
+#belt{position:relative;height:22px;margin:0 0 20px;border:4px solid var(--ink);border-radius:999px;background:repeating-linear-gradient(-45deg,#475569 0 14px,#334155 14px 28px);background-size:39.6px 100%;animation:belt 1.2s linear infinite;box-shadow:0 5px 0 var(--ink)}
+#crate{position:absolute;bottom:2px;left:0;font-size:26px;transition:left .5s}
+.cloud{position:fixed;width:120px;height:40px;background:#fff;border:4px solid var(--ink);border-radius:999px;opacity:.85;animation:drift 45s linear infinite;pointer-events:none}
+.cloud:before{content:"";position:absolute;width:52px;height:40px;left:30px;top:-24px;background:#fff;border:4px solid var(--ink);border-bottom:0;border-radius:50px 50px 0 0}
+.bit{position:fixed;top:-12px;width:9px;height:14px;z-index:9;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(110vw)}}
+@keyframes belt{to{background-position:39.6px 0}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
+<div class="cloud" style="top:40px"></div><div class="cloud" style="top:190px;animation-delay:-24s;animation-duration:60s;scale:.75"></div>
+<main>
+<header><div class="badge"><span>🏮</span><h1>Bar Chart Challenge · Band 6.5</h1></div><button id="sound">🔊 Sound: ON</button></header>
+<div id="top"><span id="where">Homework game</span><span id="score">⭐ 0</span></div>
+<div id="belt"><span id="crate">📦</span></div>
 
-<canvas id="laser-canvas"></canvas>
+<section id="start" class="card">
+<p><b>5 levels, 20 questions, about 15 minutes.</b></p>
+<p>You get <b>one try</b> for each question, so read carefully. At the end, send your result to your teacher.<br>Do not refresh or close the page before you send it.</p>
+<label for="who">Your name</label>
+<input type="text" id="who" autocomplete="name">
+<p id="need" hidden><b>Please type your name first.</b></p>
+<p><button id="go">Start ▶</button></p>
+</section>
 
-<div id="quiz-container">
-    
-    <!-- INTRO SCREEN -->
-    <div id="intro-screen" class="screen active-screen">
-        <div class="header-title">Đấu Trường Vũ Trụ (Unit 4 Vocab & Past Progressive)</div>
-        <p style="font-size: 1.1rem; color: #00fff0; text-align: center; margin: 0;">
-            Unit 4: For a Better Community (Basic Vocab) & Past Progressive (When / While)
-        </p>
-        
-        <div class="intro-rules">
-            <strong>🚀 NỘI DUNG BÀI KIỂM TRA (40 CÂU TRẮC NGHIỆM):</strong><br>
-            • <b>Phần 1 (Câu 1 - 20):</b> Từ vựng cơ bản lấy từ 2 hình ảnh Unit 4 (<i>deliver, raise, participate, donate, generous, form, confused, essential, experience, project, hard-working, announcement, orphanage, food bank, skill, cheerful, homeless, sort, opportunity, thankful</i>).<br>
-            • <b>Phần 2 (Câu 21 - 40):</b> Thì quá khứ tiếp diễn cơ bản, đặc biệt chú trọng <b>when</b> và <b>while</b>.<br>
-            • Bạn có <b>5 Mạng ❤️</b> và <b>3 lần Gợi Ý Hệ Thống 💡</b>. Sẵn sàng cất cánh!
-        </div>
-        
-        <div style="text-align: center;">
-            <button class="start-game-btn" onclick="startGame()">Bắt Đầu Bứt Phá 🚀</button>
-        </div>
-    </div>
+<section id="game" hidden>
+<h2 id="level"></h2>
+<div id="stage"></div>
+<div id="fb" aria-live="polite"></div>
+<button id="next" hidden>Next ▶</button>
+</section>
 
-    <!-- GAMEPLAY SCREEN -->
-    <div id="game-screen" class="screen">
-        <div class="progress-info">
-            <div>Thử thách: <span id="current-q-num">1</span> / <span id="total-q-num">40</span></div>
-            <div id="lives-display">Mạng: <span class="heart-icon">❤️❤️❤️❤️❤️</span></div>
-            <div style="color: var(--accent-color);">Điểm: <span id="score-display">0</span></div>
-            <div style="color: #00fff0;">⏳ Thời gian: <span>Không giới hạn ♾️</span></div>
-        </div>
-
-        <div class="question-box">
-            <div id="instruction-title" style="font-size: 0.95rem; color: #00fff0; margin-bottom: 8px; text-transform: uppercase;">🎯 CHỌN ĐÁP ÁN ĐÚNG:</div>
-            <div id="question-prompt" style="font-weight: 600; margin-bottom: 15px;"></div>
-            <div id="mcq-options" class="mcq-options-grid"></div>
-        </div>
-
-        <div id="status-message"></div>
-
-        <div style="text-align: center;">
-            <button id="next-btn" class="action-btn" onclick="nextQuestion()">Câu Tiếp Theo ➜</button>
-        </div>
-
-        <div class="battle-deck">
-            <div class="space-arena">
-                <div class="spaceship-container" id="player-ship">
-                    <svg class="spaceship-svg" viewBox="0 0 60 60">
-                        <path d="M30,5 L10,50 L25,42 L30,55 L35,42 L50,50 Z" fill="#00ff87" stroke="#ffffff" stroke-width="2"/>
-                        <polygon points="30,12 20,45 30,38" fill="#00fff0"/>
-                        <polygon points="30,12 40,45 30,38" fill="#00b4db"/>
-                        <circle cx="30" cy="28" r="4" fill="#ffeb3b"/>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="powerup-cockpit">
-                <div class="cockpit-label">Hỗ Trợ Vũ Trụ</div>
-                <button id="ll-hint" class="lifeline-btn" onclick="useGrammarHint()">
-                    <span>Gợi Ý Hệ Thống</span> <span id="count-hint" class="lifeline-count">3</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- RESULT SCREEN -->
-    <div id="result-screen" class="screen" style="text-align: center;">
-        <h2>Chúc Mừng Bạn Đã Hoàn Thành!</h2>
-        <div style="font-size: 1.5rem; margin: 15px 0;">Điểm số đạt được: <span id="final-score" style="color: var(--accent-color); font-weight:bold;">0</span> / 4000 điểm</div>
-        <div style="font-size: 1.3rem; color: var(--correct-color); font-weight: bold; margin-bottom: 25px;" id="reward-level"></div>
-
-        <div class="btn-group">
-            <button class="control-btn" onclick="restartGame()">Chơi Lại Từ Đầu</button>
-            <button class="control-btn blue" onclick="showHistoryScreen()">Xem Chi Tiết Lịch Sử</button>
-        </div>
-    </div>
-
-    <!-- REVISE HISTORY SCREEN -->
-    <div id="history-screen" class="screen" style="text-align: center;">
-        <h2 style="color: #00fff0;">Bảng Xem Lại Kết Quả</h2>
-        <div class="history-container" id="history-list"></div>
-        <button class="control-btn" style="margin-top:20px;" onclick="restartGame()">Quay Lại Từ Đầu</button>
-    </div>
-</div>
+<section id="end" hidden>
+<h2>Finished! Send your result</h2>
+<form action="https://formspree.io/f/mvznjpeg" method="POST" target="_blank" id="form">
+<input type="hidden" name="_subject" id="subject">
+<label for="name">Name</label>
+<input type="text" id="name" name="name" required>
+<label for="result">Your result (filled in automatically)</label>
+<textarea id="result" name="result" rows="14" readonly></textarea>
+<p><button type="submit" class="send">Send to my teacher</button></p>
+<p id="sent" hidden><b>A new tab has opened. Finish any check there and wait for the confirmation message. If no tab opened, allow pop-ups and press Send again.</b></p>
+</form>
+</section>
+</main>
 
 <script>
-    const quizData = [
-        // --- PART 1: Basic Vocabulary from Unit 4 Images (20 Questions) ---
-        { q: "1. Volunteers help _____ food and warm clothes to people in need.", options: ["A. deliver", "B. revise", "C. export", "D. record"], correct: 0, hint: "Deliver (v) = giao hàng, phân phát (từ vựng số 26)." },
-        { q: "2. Our school club is going to _____ money to help children in a local orphanage.", options: ["A. raise", "B. sort", "C. gain", "D. revise"], correct: 0, hint: "Raise (money) (v) = quyên góp tiền (từ vựng số 69)." },
-        { q: "3. Many students want to _____ in community service projects on weekends.", options: ["A. participate", "B. deliver", "C. export", "D. revise"], correct: 0, hint: "Participate (v) = tham gia (từ vựng số 62)." },
-        { q: "4. Kind people often _____ books, clothes, or money to a charity.", options: ["A. donate", "B. revise", "C. sort", "D. record"], correct: 0, hint: "Donate (v) = hiến tặng, đóng góp (từ vựng số 30)." },
-        { q: "5. A _____ person likes sharing things and helping others without expecting anything back.", options: ["A. generous", "B. careless", "C. hopeless", "D. confused"], correct: 0, hint: "Generous (adj) = hào phóng (từ vựng số 42)." },
-        { q: "6. Please fill in the application _____ before the deadline on Friday.", options: ["A. form", "B. object", "C. village", "D. duty"], correct: 0, hint: "Application form (n) = mẫu đơn xin gia nhập (từ vựng số 40)." },
-        { q: "7. She felt a little _____ when she first joined the new volunteer group, so she asked for help.", options: ["A. confused", "B. generous", "C. hopeful", "D. hard-working"], correct: 0, hint: "Confused (adj) = bối rối (từ vựng số 22)." },
-        { q: "8. Clean water and food are _____ for people living in a flooded area.", options: ["A. essential", "B. careless", "C. hopeless", "D. remote"], correct: 0, hint: "Essential (adj) = cần thiết (từ vựng số 34)." },
-        { q: "9. Doing volunteer work gives teenagers good real-life _____ and confidence.", options: ["A. experience", "B. disaster", "C. hardship", "D. suffering"], correct: 0, hint: "Experience (n) = kinh nghiệm (từ vựng số 35)." },
-        { q: "10. Our group is working on a _____ to clean up the local park every Sunday.", options: ["A. project", "B. deadline", "C. duty", "D. object"], correct: 0, hint: "Project (n) = dự án (từ vựng số 66)." },
-        { q: "11. He is always _____ and finishes all his volunteer tasks on time.", options: ["A. hard-working", "B. careless", "C. confused", "D. hopeless"], correct: 0, hint: "Hard-working (adj) = chăm chỉ (từ vựng số 45)." },
-        { q: "12. We put up an _____ on the school noticeboard to invite new volunteers.", options: ["A. announcement", "B. village", "C. hardship", "D. object"], correct: 0, hint: "Announcement (n) = thông báo (từ vựng số 3)." },
-        { q: "13. A _____ is a place where children without parents live and are cared for.", options: ["A. orphanage", "B. centre", "C. village", "D. deadline"], correct: 0, hint: "Orphanage (n) = trại trẻ mồ côi (từ vựng số 61)." },
-        { q: "14. Volunteering at a _____ helps families who do not have enough food to eat.", options: ["A. food bank", "B. deadline", "C. course", "D. duty"], correct: 0, hint: "Food bank (n) = điểm từ thiện thức ăn (từ vựng số 39)." },
-        { q: "15. Students can learn useful _____ like teamwork and communication skills at the club.", options: ["A. skills", "B. disasters", "C. hardships", "D. duties"], correct: 0, hint: "Skill (n) = kĩ năng (từ vựng số 78)." },
-        { q: "16. She is always _____ and smiles when talking to elderly people at the centre.", options: ["A. cheerful", "B. careless", "C. confused", "D. hopeless"], correct: 0, hint: "Cheerful (adj) = vui vẻ (từ vựng số 17)." },
-        { q: "17. Many _____ people need warm shelters and food, especially in cold weather.", options: ["A. homeless", "B. generous", "C. cheerful", "D. available"], correct: 0, hint: "Homeless (adj) = vô gia cư (từ vựng số 46)." },
-        { q: "18. We need to _____ the donated clothes by size before sending them to the village.", options: ["A. sort", "B. revise", "C. export", "D. record"], correct: 0, hint: "Sort (v) = sắp xếp, phân loại (từ vựng số 79)." },
-        { q: "19. Joining a volunteer club is a great _____ to make new friends and help others.", options: ["A. opportunity", "B. disaster", "C. hardship", "D. suffering"], correct: 0, hint: "Opportunity (n) = cơ hội (từ vựng số 59)." },
-        { q: "20. We felt very _____ and happy when our community garden project was successful.", options: ["A. thankful", "B. careless", "C. confused", "D. hopeless"], correct: 0, hint: "Thankful = grateful (adj) = biết ơn (từ vựng số 82)." },
+const $=id=>document.getElementById(id);
+const levels=['Level 1: Tap the bar','Level 2: Build the chart','Level 3: Build the sentence','Level 4: Spot the error','Level 5: Best overview'];
+const sports={t:'Gym members by activity (%)',l:['Yoga','Swimming','Cycling','Boxing','Dance'],v:[36,24,18,6,12],max:40};
+const city={t:'Visitors to five cities (millions)',l:['Rome','Cairo','Lima','Hanoi','Oslo'],v:[16,12,4,8,2],max:20};
 
-        // --- PART 2: Basic Past Progressive — Especially "when" and "while" (20 Questions) ---
-        { q: "21. I _____ donated books in the box when my friend arrived.", options: ["A. was sorting", "B. sorted", "C. am sorting", "D. sort"], correct: 0, hint: "Hành động đang diễn ra trong quá khứ (was sorting) bị một hành động khác xen vào (arrived)." },
-        { q: "22. While we _____ food for the community event, it started to rain.", options: ["A. were preparing", "B. prepared", "C. prepare", "D. are preparing"], correct: 0, hint: "Sau 'while' thường dùng thì quá khứ tiếp diễn (were preparing) cho hành động kéo dài." },
-        { q: "23. What were you doing when the teacher _____ into the classroom?", options: ["A. walked", "B. was walking", "C. walks", "D. walk"], correct: 0, hint: "Hành động ngắn xen vào khi một việc đang xảy ra dùng quá khứ đơn (walked)." },
-        { q: "24. While Mai was writing the announcement, Nam _____ the application forms.", options: ["A. was checking", "B. checks", "C. is checking", "D. check"], correct: 0, hint: "Hai hành động xảy ra song song cùng lúc trong quá khứ dùng 'while' + was/were + V-ing." },
-        { q: "25. They _____ at the local orphanage when we called them yesterday afternoon.", options: ["A. were volunteering", "B. volunteer", "C. are volunteering", "D. volunteered"], correct: 0, hint: "Hành động đang diễn ra tại một thời điểm trong quá khứ -> were volunteering." },
-        { q: "26. When the volunteers _____ the flooded area, the water was still rising.", options: ["A. reached", "B. were reaching", "C. reach", "D. reaching"], correct: 0, hint: "Sau 'when' ở đây là hành động xảy ra và kết thúc trong quá khứ -> reached." },
-        { q: "27. While I _____ my lessons for the test, my brother was making a poster.", options: ["A. was revising", "B. revised", "C. revise", "D. am revising"], correct: 0, hint: "Dùng was revising để diễn tả hành động đang diễn ra song song với 'was making'." },
-        { q: "28. She was carrying boxes of food when she _____ her foot.", options: ["A. hurt", "B. was hurting", "C. hurts", "D. hurting"], correct: 0, hint: "Hành động xen ngang bất ngờ dùng quá khứ đơn (hurt)." },
-        { q: "29. We _____ in the park while other students were planting trees.", options: ["A. were cleaning", "B. cleaned", "C. clean", "D. are cleaning"], correct: 0, hint: "Hai hành động diễn ra song song trong quá khứ với 'while' -> were cleaning." },
-        { q: "30. He _____ on the community project at 9 o'clock last Sunday morning.", options: ["A. was working", "B. worked", "C. works", "D. is working"], correct: 0, hint: "Hành động đang xảy ra vào một giờ cụ thể trong quá khứ -> was working." },
-        { q: "31. When the power went out, the team _____ the charity event plans.", options: ["A. was discussing", "B. discussed", "C. discuss", "D. discusses"], correct: 0, hint: "Hành động đang diễn ra (was discussing) thì mất điện (went out)." },
-        { q: "32. While the children were singing, the volunteers _____ drinks to them.", options: ["A. were giving", "B. gave", "C. give", "D. gives"], correct: 0, hint: "Hai hành động cùng kéo dài trong quá khứ nối với 'while' -> were giving." },
-        { q: "33. I saw a homeless dog while I _____ home from school.", options: ["A. was walking", "B. walked", "C. walk", "D. am walking"], correct: 0, hint: "Sau 'while' dùng quá khứ tiếp diễn (was walking) cho hành động đang diễn ra." },
-        { q: "34. They were not _____ when the phone rang at 8 PM.", options: ["A. sleeping", "B. slept", "C. sleep", "D. sleeps"], correct: 0, hint: "Phủ định của quá khứ tiếp diễn: S + was/were + not + V-ing (were not sleeping)." },
-        { q: "35. _____ you reading the announcement when the bell rang?", options: ["A. Were", "B. Was", "C. Did", "D. Are"], correct: 0, hint: "Câu hỏi quá khứ tiếp diễn với chủ ngữ 'you' bắt đầu bằng 'Were'." },
-        { q: "36. While Lan was talking to the visitors, Minh _____ photos of the event.", options: ["A. was taking", "B. took", "C. takes", "D. take"], correct: 0, hint: "Hai việc diễn ra cùng lúc trong quá khứ với 'while' -> was taking." },
-        { q: "37. The students were listening carefully when the guest _____ about community service.", options: ["A. spoke", "B. was speaking", "C. speaks", "D. speak"], correct: 0, hint: "Hành động ngắn xen vào khi đang lắng nghe -> quá khứ đơn (spoke)." },
-        { q: "38. Was he _____ the food bank boxes when you met him?", options: ["A. organizing", "B. organized", "C. organize", "D. organizes"], correct: 0, hint: "Câu hỏi quá khứ tiếp diễn: Was + S + V-ing? -> organizing." },
-        { q: "39. While we _____ in the village, we met many friendly local people.", options: ["A. were staying", "B. stayed", "C. stay", "D. are staying"], correct: 0, hint: "Hành động đang diễn ra trong quá khứ sau 'while' -> were staying." },
-        { q: "40. When the storm started, many families _____ safe places to stay.", options: ["A. were finding", "B. found", "C. find", "D. finds"], correct: 0, hint: "Hành động đang tìm nơi trú ẩn khi bão bắt đầu -> were finding." }
-    ];
+const Q=[
+ {L:0,type:'tap',c:sports,q:'This activity was twice as popular as Dance.',a:1},
+ {L:0,type:'tap',c:sports,q:'Its figure was exactly half that of Yoga.',a:2},
+ {L:0,type:'tap',c:sports,q:'This was the second least popular activity.',a:4},
+ {L:0,type:'tap',c:city,q:'Its figure was exactly two thirds of the figure for Cairo.',a:3},
+ {L:0,type:'tap',c:city,q:'It received four times as many visitors as Lima.',a:0},
 
-    let currentQuestionIndex = 0;
-    let globalScore = 0;
-    let userLives = 5;
-    let currentGameState = "playing";
-    let userAnswersLog = [];
-    let grammarHintsCount = 3;
-    let activeCorrectIndex = 0;
+ {L:1,type:'make',t:'Homes with a pet (%)',l:['Dogs','Cats','Fish'],v:[40,30,10],max:60,q:'Dogs were the most common pet, at 40%. The figure for cats was 10 points lower, while fish were only a quarter as common as dogs.'},
+ {L:1,type:'make',t:'Cups sold per day',l:['Coffee','Tea','Juice'],v:[50,25,35],max:60,q:'Coffee sales stood at 50 cups, which was double the figure for tea. Juice sales were halfway between tea and 45 cups.'},
+ {L:1,type:'make',t:'Car use (%)',l:['2000','2010','2020'],v:[20,35,55],max:60,q:'Car use started at a fifth, rose by 15 points over the first decade, and then climbed by a further 20 points.'},
 
-    const canvas = document.getElementById("laser-canvas");
-    const ctx = canvas.getContext("2d");
-    const questionPrompt = document.getElementById("question-prompt");
-    const mcqOptionsContainer = document.getElementById("mcq-options");
-    const currentQNum = document.getElementById("current-q-num");
-    const totalQNum = document.getElementById("total-q-num");
-    const scoreDisplay = document.getElementById("score-display");
-    const livesDisplay = document.getElementById("lives-display");
-    const statusMessage = document.getElementById("status-message");
-    const nextBtn = document.getElementById("next-btn");
+ {L:2,type:'order',a:['Yoga','was','by far','the most popular','activity,','at 36%.']},
+ {L:2,type:'order',a:['The figure','for Rome','was','twice','as high as','that for Hanoi.']},
+ {L:2,type:'order',a:['Car use','is','expected to','rise to','60% by 2030.']},
+ {L:2,type:'order',a:['Dogs','were more common','than cats,','whereas','fish','were the least popular.']},
 
-    const introScreen = document.getElementById("intro-screen");
-    const gameScreen = document.getElementById("game-screen");
-    const resultScreen = document.getElementById("result-screen");
-    const historyScreen = document.getElementById("history-screen");
+ {L:3,type:'pick',q:'Which part is wrong?  "The number of visitors have increased significantly since 2010."',o:['The number of','have increased','significantly','since 2010'],a:1,why:'"The number of" takes a singular verb: has increased.'},
+ {L:3,type:'pick',q:'Which part is wrong?  "Sales rose with 20% between 2005 and 2015."',o:['Sales rose','with 20%','between 2005','and 2015'],a:1,why:'Use "by" for the size of a change.'},
+ {L:3,type:'pick',q:'Which part is wrong?  "The amount of students who chose art was the lowest."',o:['The amount of','who chose','was','the lowest'],a:0,why:'Students are countable: the number of.'},
+ {L:3,type:'pick',q:'Which part is wrong?  "Tea was less popular as coffee in all three years."',o:['Tea was','less popular','as coffee','in all three years'],a:2,why:'Less popular THAN coffee.'},
+ {L:3,type:'pick',q:'Which part is wrong?  "In 1990, the figure for men is much higher than that for women."',o:['In 1990','is much higher','than that','for women'],a:1,why:'A past year needs the past tense: was much higher.'},
 
-    const finalScoreDisplay = document.getElementById("final-score");
-    const rewardLevel = document.getElementById("reward-level");
-    const historyList = document.getElementById("history-list");
-    const playerShip = document.getElementById("player-ship");
+ {L:4,type:'pick',c:sports,q:'Choose the best overview.',o:['Overall, Yoga was 36% and Boxing was 6%.','Overall, Yoga was by far the most popular activity, while Boxing attracted the fewest members.','Overall, more people should try Boxing.'],a:1,why:'Two main features, no numbers, no opinion.'},
+ {L:4,type:'pick',c:city,q:'Choose the best overview.',o:['Overall, Rome and Cairo were visited far more than the other cities, with Oslo the least popular.','Overall, the chart shows visitors to five cities.','Overall, Rome had 16 million, followed by Cairo with 12 million.'],a:0,why:'It groups the high cities and names the lowest, without figures.'},
+ {L:4,type:'pick',c:{t:'Travel to school (%) in 2000 and 2020',l:['Bus 2000','Bus 2020','Bike 2000','Bike 2020'],v:[60,40,10,30],max:70},q:'Choose the best overview.',o:['Overall, the bus was 60% and then 40%.','Overall, cycling overtook the bus because it is healthy.','Overall, bus use fell and cycling grew, although the bus remained the more common choice.'],a:2,why:'It gives both trends and what stayed higher.'}
+];
 
-    totalQNum.innerText = quizData.length;
+let soundOn=true,ac=null,streak=0;
+function beep(ok){
+ if(!soundOn)return;
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+ ac=ac||new A();ac.resume();
+ (ok?[523,659,784]:[220,165]).forEach((f,k)=>{
+  const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+k*.09;
+  o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+.18);
+  o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.2);
+ });
+}
+function party(n){
+ for(let k=0;k<n;k++){const b=el('span',null,'bit');b.style.left=Math.random()*100+'vw';b.style.animationDelay=Math.random()*.5+'s';
+  b.style.background=['#fb923c','#3b82f6','#4ade80','#facc15','#ef4444'][k%5];document.body.append(b);setTimeout(()=>b.remove(),2600)}
+}
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Sound: ON':'🔇 Sound: OFF'};
+let i=0,pts=[0,0,0,0,0],tot=[0,0,0,0,0],missed=[],t0=0,done=false,student='';
+Q.forEach(x=>tot[x.L]++);
 
-    function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    function startGame() {
-        introScreen.classList.remove("active-screen");
-        gameScreen.classList.add("active-screen");
-        resultScreen.classList.remove("active-screen");
-        historyScreen.classList.remove("active-screen");
-        userLives = 5;
-        grammarHintsCount = 3;
-        currentQuestionIndex = 0;
-        globalScore = 0;
-        userAnswersLog = [];
-        scoreDisplay.innerText = globalScore;
-        document.getElementById("count-hint").innerText = grammarHintsCount;
-        updateLivesUI();
-        loadQuestion();
-    }
-
-    function updateLivesUI() {
-        let hearts = "";
-        for (let i = 0; i < userLives; i++) hearts += "❤️";
-        if (hearts === "") hearts = "❌ ĐÃ HẾT MẠNG";
-        livesDisplay.innerHTML = `Mạng: <span class="heart-icon">${hearts}</span>`;
-    }
-
-    function loadQuestion() {
-        currentGameState = "playing";
-        nextBtn.style.display = "none";
-        statusMessage.innerHTML = "";
-        mcqOptionsContainer.innerHTML = "";
-        
-        playerShip.style.transform = "rotate(0deg)";
-        currentQNum.innerText = currentQuestionIndex + 1;
-        let currentQ = quizData[currentQuestionIndex];
-
-        questionPrompt.innerHTML = currentQ.q;
-
-        // Strip prefix letters (A., B., C., D.) from options before shuffling
-        let rawOptions = currentQ.options.map(opt => opt.replace(/^[A-D]\.\s*/, ''));
-        
-        let optionObjs = rawOptions.map((text, idx) => ({
-            text: text,
-            isCorrect: (idx === currentQ.correct)
-        }));
-
-        // Shuffle options randomly (Fisher-Yates)
-        for (let i = optionObjs.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [optionObjs[i], optionObjs[j]] = [optionObjs[j], optionObjs[i]];
-        }
-
-        const letters = ["A", "B", "C", "D"];
-        optionObjs.forEach((obj, index) => {
-            if (obj.isCorrect) {
-                activeCorrectIndex = index;
-            }
-            const btn = document.createElement("button");
-            btn.className = "mcq-btn";
-            btn.innerText = `${letters[index]}. ${obj.text}`;
-            btn.onclick = () => handleOptionClick(index, btn);
-            mcqOptionsContainer.appendChild(btn);
-        });
-
-        document.getElementById("ll-hint").disabled = (grammarHintsCount <= 0);
-    }
-
-    function handleOptionClick(selectedIndex, clickedBtn) {
-        if (currentGameState !== "playing") return;
-        currentGameState = "finished";
-
-        let currentQ = quizData[currentQuestionIndex];
-        let isCorrect = (selectedIndex === activeCorrectIndex);
-
-        const allBtns = mcqOptionsContainer.querySelectorAll(".mcq-btn");
-        allBtns.forEach(btn => btn.disabled = true);
-
-        fireArcadeLaser(clickedBtn, isCorrect, () => {
-            userAnswersLog.push({
-                qIndex: currentQuestionIndex,
-                selectedText: clickedBtn.innerText,
-                correctText: allBtns[activeCorrectIndex].innerText,
-                isCorrect: isCorrect
-            });
-
-            if (isCorrect) {
-                clickedBtn.classList.add("correct-choice");
-                let gainedPoints = 100;
-                globalScore += gainedPoints;
-                scoreDisplay.innerText = globalScore;
-                statusMessage.innerHTML = `<span style='color: var(--correct-color)'>THÀNH CÔNG: Câu trả lời rất chính xác! +${gainedPoints} Điểm. 🎉</span>`;
-            } else {
-                clickedBtn.classList.add("wrong-choice");
-                allBtns[activeCorrectIndex].classList.add("correct-choice");
-                userLives--;
-                updateLivesUI();
-                statusMessage.innerHTML = `<span style='color: var(--wrong-color)'>THẤT BẠI: Chưa đúng! Đáp án chuẩn: "${allBtns[activeCorrectIndex].innerText}".</span>`;
-                
-                if (userLives <= 0) {
-                    setTimeout(() => { handleGameOverLoss(); }, 1500);
-                    return;
-                }
-            }
-            nextBtn.style.display = "inline-block";
-        });
-    }
-
-    function handleGameOverLoss() {
-        currentGameState = "finished";
-        statusMessage.innerHTML = "<span style='color:var(--wrong-color)'>Phi thuyền cạn kiệt năng lượng! Đang chuyển đến bảng tổng kết...</span>";
-        setTimeout(() => { showFinalResults(); }, 2000);
-    }
-
-    function useGrammarHint() {
-        if (grammarHintsCount <= 0 || currentGameState !== "playing") return;
-        grammarHintsCount--;
-        document.getElementById("count-hint").innerText = grammarHintsCount;
-        document.getElementById("ll-hint").disabled = (grammarHintsCount <= 0);
-        statusMessage.innerHTML = `<span style='color: #ffeb3b;'>💡 GỢI Ý: ${quizData[currentQuestionIndex].hint}</span>`;
-    }
-
-    function fireArcadeLaser(targetElement, isCorrectResult, callback) {
-        const shipRect = playerShip.getBoundingClientRect();
-        const targetRect = targetElement.getBoundingClientRect();
-
-        const startX = shipRect.left + shipRect.width / 2;
-        const startY = shipRect.top + shipRect.height / 2;
-        const endX = targetRect.left + targetRect.width / 2;
-        const endY = targetRect.top + targetRect.height / 2;
-
-        const angleRad = Math.atan2(endY - startY, endX - startX);
-        const angleDeg = angleRad * (180 / Math.PI) + 90;
-
-        playerShip.style.transform = `rotate(${angleDeg}deg)`;
-
-        let laserProgress = 0;
-        function drawLaserBeam() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (laserProgress < 1) {
-                laserProgress += 0.25;
-                let currentX = startX + (endX - startX) * laserProgress;
-                let currentY = startY + (endY - startY) * laserProgress;
-
-                ctx.beginPath();
-                ctx.strokeStyle = isCorrectResult ? "#00fff0" : "#ff4b5c";
-                ctx.lineWidth = 5;
-                ctx.moveTo(startX, startY);
-                ctx.lineTo(currentX, currentY);
-                ctx.stroke();
-
-                requestAnimationFrame(drawLaserBeam);
-            } else {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                callback();
-            }
-        }
-        drawLaserBeam();
-    }
-
-    function nextQuestion() {
-        currentQuestionIndex++;
-        if (currentQuestionIndex < quizData.length && userLives > 0) {
-            loadQuestion();
-        } else {
-            showFinalResults();
-        }
-    }
-
-    function showFinalResults() {
-        introScreen.classList.remove("active-screen");
-        gameScreen.classList.remove("active-screen");
-        historyScreen.classList.remove("active-screen");
-        resultScreen.classList.add("active-screen");
-
-        finalScoreDisplay.innerText = globalScore;
-
-        let levelStr = "";
-        if (globalScore >= 3500) levelStr = "👑 ĐẠI TƯỚNG NGỮ PHÁP (Xuất Sắc!)";
-        else if (globalScore >= 2500) levelStr = "🚀 PHI HÀNH GIA NGỮ PHÁP (Rất Giỏi!)";
-        else if (globalScore >= 1500) levelStr = "⭐ CHIẾN BINH KHÔNG GIAN (Khá Tốt)";
-        else levelStr = "🔰 TÂN BINH TẬP SỰ (Hãy rèn luyện thêm nhé!)";
-
-        rewardLevel.innerText = levelStr;
-    }
-
-    function showHistoryScreen() {
-        resultScreen.classList.remove("active-screen");
-        historyScreen.classList.add("active-screen");
-        historyList.innerHTML = "";
-
-        userAnswersLog.forEach(ans => {
-            let itemData = quizData[ans.qIndex];
-            if (!itemData) return;
-
-            let itemDiv = document.createElement("div");
-            itemDiv.className = `history-item ${ans.isCorrect ? "history-correct" : "history-wrong"}`;
-
-            itemDiv.innerHTML = `
-                <div style="font-weight:bold; color:#fff;">Thử thách ${ans.qIndex + 1}: ${itemData.q}</div>
-                <div style="margin: 5px 0;">
-                    • Bạn đã chọn: <strong style="color:${ans.isCorrect ? 'var(--correct-color)' : 'var(--wrong-color)'}">${ans.selectedText}</strong> 
-                    ${ans.isCorrect ? ' ✔' : ` | Đáp án đúng: <strong style="color:var(--correct-color)">${ans.correctText}</strong> ✘`}
-                </div>
-            `;
-            historyList.appendChild(itemDiv);
-        });
-    }
-
-    function restartGame() {
-        historyScreen.classList.remove("active-screen");
-        resultScreen.classList.remove("active-screen");
-        gameScreen.classList.remove("active-screen");
-        introScreen.classList.add("active-screen");
-    }
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function chart(c,tap){
+ const box=el('div');box.append(el('b',c.t));
+ const g=el('div',null,'chart');
+ c.v.forEach((v,k)=>{
+  const col=el(tap?'button':'div',null,'col');
+  const b=el('div',null,'bar');b.style.height=(v/c.max*88)+'%';
+  col.append(el('span',String(v),'val'),b,el('span',c.l[k],'lab'));
+  if(tap)col.onclick=()=>tap(k,g);
+  g.append(col);
+ });
+ box.append(g);return box;
+}
+function finishQ(ok,msg){
+ if(ok)pts[Q[i].L]++;else missed.push('Q'+(i+1)+' ('+levels[Q[i].L].split(': ')[1]+')');
+ $('fb').textContent=(ok?'✔ Correct! ':'✘ Not quite. ')+(msg||'');
+ streak=ok?streak+1:0;beep(ok);if(ok)party(24);
+ $('score').textContent='⭐ '+pts.reduce((a,b)=>a+b)+'/'+Q.length+(streak>1?'  🔥 '+streak:'');
+ $('crate').style.left=((i+1)/Q.length*92)+'%';
+ $('next').hidden=false;$('next').focus();
+}
+function show(){
+ const x=Q[i],s=$('stage');s.textContent='';$('fb').textContent='';$('next').hidden=true;
+ $('level').textContent=levels[x.L];$('where').textContent='Question '+(i+1)+' of '+Q.length;
+ if(x.type==='tap'){
+  s.append(el('p','Tap the bar: "'+x.q+'"'));
+  s.append(chart(x.c,(k,g)=>{
+   const cols=[...g.children];cols.forEach(c=>c.disabled=true);
+   cols[x.a].classList.add('right');if(k!==x.a)cols[k].classList.add('wrong');
+   finishQ(k===x.a,'Answer: '+x.c.l[x.a]+'.');
+  }));
+ }
+ if(x.type==='make'){
+  s.append(el('p','Read, then move the sliders to draw the chart.'),el('p',x.q,'box'));
+  const vals=x.l.map(()=>0),view=el('div');
+  const draw=()=>{view.textContent='';view.append(chart({t:x.t,l:x.l,v:vals,max:x.max}))};
+  draw();s.append(view);
+  const inputs=x.l.map((name,k)=>{
+   const lab=el('label',name),r=el('input');r.type='range';r.min=0;r.max=x.max;r.step=5;r.value=0;
+   r.oninput=()=>{vals[k]=+r.value;draw()};lab.append(r);s.append(lab);return r;
+  });
+  const b=el('button','Check my chart');
+  b.onclick=()=>{b.disabled=true;inputs.forEach(r=>r.disabled=true);
+   finishQ(vals.every((v,k)=>v===x.v[k]),'Answer: '+x.l.map((n,k)=>n+' '+x.v[k]).join(', ')+'.')};
+  s.append(b);
+ }
+ if(x.type==='order'){
+  s.append(el('p','Tap the pieces in the correct order. Tap a piece in your sentence to take it back.'));
+  const slot=el('div');slot.id='slot';const bank=el('div');s.append(slot,bank);
+  const mix=x.a.map((w,k)=>[w,k]);
+  do{mix.sort(()=>Math.random()-.5)}while(mix.every((m,k)=>m[1]===k));
+  const b=el('button','Check my sentence');b.disabled=true;
+  mix.forEach(([w])=>{
+   const c=el('button',w,'chip');
+   c.onclick=()=>{(c.parentNode===bank?slot:bank).append(c);b.disabled=bank.children.length>0};
+   bank.append(c);
+  });
+  b.onclick=()=>{const got=[...slot.children].map(c=>c.textContent).join(' ');
+   [...slot.children].forEach(c=>c.disabled=true);b.disabled=true;
+   finishQ(got===x.a.join(' '),'Answer: '+x.a.join(' '))};
+  s.append(b);
+ }
+ if(x.type==='pick'){
+  if(x.c)s.append(chart(x.c));
+  s.append(el('p',x.q));
+  const btns=x.o.map((o,k)=>{const b=el('button',o,'opt');
+   b.onclick=()=>{btns.forEach(z=>z.disabled=true);btns[x.a].classList.add('right');
+    if(k!==x.a)b.classList.add('wrong');finishQ(k===x.a,x.why)};
+   s.append(b);return b});
+ }
+}
+function end(){
+ done=true;
+ const total=pts.reduce((a,b)=>a+b),sec=Math.round((Date.now()-t0)/1000),pc=Math.round(total/Q.length*100);
+ const lines=['Student: '+student,'Date: '+new Date().toLocaleString('en-GB'),
+  'Total: '+total+'/'+Q.length+' ('+pc+'%)','Time: '+Math.floor(sec/60)+' min '+(sec%60)+' s',''];
+ levels.forEach((n,k)=>lines.push(n+': '+pts[k]+'/'+tot[k]));
+ lines.push('','Missed: '+(missed.join(', ')||'none'));
+ $('result').value=lines.join('\n');
+ $('name').value=student;
+ $('game').hidden=true;$('end').hidden=false;party(120);$('where').textContent='Well done!';
+}
+$('go').onclick=()=>{
+ student=$('who').value.trim();
+ if(!student){$('need').hidden=false;return}
+ t0=Date.now();$('start').hidden=true;$('game').hidden=false;show();
+};
+$('next').onclick=()=>{i++;i<Q.length?show():end()};
+$('form').onsubmit=()=>{
+ const n=$('name').value.trim();
+ $('result').value=$('result').value.replace(/^Student: .*/,()=>'Student: '+n);
+ $('subject').value='Bar Chart Challenge: '+n;
+ $('sent').hidden=false;
+};
+window.onbeforeunload=e=>{if(t0&&$('sent').hidden){e.preventDefault();e.returnValue=''}};
 </script>
 </body>
 </html>
