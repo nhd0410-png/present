@@ -1,246 +1,947 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bar Chart Challenge</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#1e293b;--orange:#fb923c;--yellow:#facc15;--green:#4ade80;--red:#ef4444;--blue:#3b82f6}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--ink);font:700 15px/1.4 Nunito,sans-serif;background:linear-gradient(180deg,#60a5fa 0%,#bae6fd 45%,#fef08a 100%) fixed}
-main{position:relative;z-index:1;max-width:760px;margin:auto;padding:12px 12px 40px}
-h1,h2,button,#where,#score{font-family:Fredoka,Nunito,sans-serif}
-h1{font-size:19px;margin:0}
-h2{font-size:17px;display:inline-block;background:var(--yellow);border:3px solid var(--ink);border-radius:999px;padding:4px 14px;box-shadow:0 4px 0 var(--ink);margin:4px 0 14px}
-.card,#game,#end{background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:16px}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.badge{display:flex;gap:8px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:6px 12px}
-#top{display:flex;justify-content:space-between;gap:8px;margin:0 0 8px;font-weight:700}
-#top span{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 12px}
-button{font-size:15px;font-weight:600;color:var(--ink);background:#fff;border:3.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:8px 14px;cursor:pointer;transition:transform .08s,box-shadow .08s}
-button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
-button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-button:disabled{cursor:default}
-#go,#next{background:var(--green);font-size:17px}
-#sound{background:#7dd3fc}
-.send{background:var(--orange);font-size:17px}
-.opt{display:block;width:100%;text-align:left;margin:10px 0}
-.right{background:var(--green)!important}
-.wrong{background:#fca5a5!important;animation:shake .4s}
-.chip{margin:4px;background:#fef9c3}
-#slot{min-height:56px;border:3px dashed var(--ink);border-radius:16px;background:#f1f5f9;margin:8px 0 12px;padding:2px}
-.chart{display:flex;align-items:flex-end;gap:10px;height:200px;background:#fffef7;border:3px solid var(--ink);border-radius:16px;padding:8px 8px 40px;margin:6px 0 14px}
-.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
-button.col{border:0;border-radius:10px;box-shadow:none!important;padding:0;background:none}
-.bar{width:75%;border:3px solid var(--ink);border-radius:10px 10px 0 0;background:var(--orange);transition:height .2s}
-.col:nth-child(5n+2) .bar{background:var(--blue)}.col:nth-child(5n+3) .bar{background:var(--green)}.col:nth-child(5n+4) .bar{background:var(--yellow)}.col:nth-child(5n) .bar{background:var(--red)}
-button.col:hover:not(:disabled) .bar,button.col:focus-visible .bar{filter:brightness(1.15);border-width:5px}
-.lab{position:absolute;bottom:-34px;width:100%;text-align:center;font-size:11px;line-height:1.1}
-.val{font-size:13px}
-.box{background:#e0f2fe;border:3px solid var(--ink);border-radius:16px;padding:10px}
-label{display:block;margin-top:10px}
-input[type=text],textarea{width:100%;font:inherit;color:var(--ink);padding:10px;border:3px solid var(--ink);border-radius:14px}
-textarea{background:#f1f5f9;font-size:13px}
-input[type=range]{width:100%;accent-color:var(--orange)}
-#fb{margin:14px 0 10px;font-size:16px}
-#belt{position:relative;height:22px;margin:0 0 20px;border:4px solid var(--ink);border-radius:999px;background:repeating-linear-gradient(-45deg,#475569 0 14px,#334155 14px 28px);background-size:39.6px 100%;animation:belt 1.2s linear infinite;box-shadow:0 5px 0 var(--ink)}
-#crate{position:absolute;bottom:2px;left:0;font-size:26px;transition:left .5s}
-.cloud{position:fixed;width:120px;height:40px;background:#fff;border:4px solid var(--ink);border-radius:999px;opacity:.85;animation:drift 45s linear infinite;pointer-events:none}
-.cloud:before{content:"";position:absolute;width:52px;height:40px;left:30px;top:-24px;background:#fff;border:4px solid var(--ink);border-bottom:0;border-radius:50px 50px 0 0}
-.bit{position:fixed;top:-12px;width:9px;height:14px;z-index:9;pointer-events:none;animation:fall 1.8s ease-in forwards}
-@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(110vw)}}
-@keyframes belt{to{background-position:39.6px 0}}
-@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-[hidden]{display:none!important}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Success 10 - Unit 7: Viet Nam & International Organisations</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+        }
+
+        /* 3D Flashcard Flip Styles */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .flip-card-front {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+        }
+
+        .flip-card-back {
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            color: #ffffff;
+            transform: rotateY(180deg);
+        }
+
+        /* Readonly Score Input Visual Cue */
+        .score-readonly {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            cursor: not-allowed;
+            border: 2px solid #cbd5e1;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        /* Subtle Pop Animation for Points */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); color: #16a34a; }
+            100% { transform: scale(1); }
+        }
+        .score-pop {
+            animation: pop 0.35s ease-out;
+        }
+
+        /* Custom Scrollbar for History Log */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Fade in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
 </head>
-<body>
-<div class="cloud" style="top:40px"></div><div class="cloud" style="top:190px;animation-delay:-24s;animation-duration:60s;scale:.75"></div>
-<main>
-<header><div class="badge"><span>🏮</span><h1>Bar Chart Challenge · Band 6.5</h1></div><button id="sound">🔊 Sound: ON</button></header>
-<div id="top"><span id="where">Homework game</span><span id="score">⭐ 0</span></div>
-<div id="belt"><span id="crate">📦</span></div>
+<body class="text-slate-800 antialiased pb-12">
 
-<section id="start" class="card">
-<p><b>5 levels, 20 questions, about 15 minutes.</b></p>
-<p>You get <b>one try</b> for each question, so read carefully. At the end, send your result to your teacher.<br>Do not refresh or close the page before you send it.</p>
-<label for="who">Your name</label>
-<input type="text" id="who" autocomplete="name">
-<p id="need" hidden><b>Please type your name first.</b></p>
-<p><button id="go">Start ▶</button></p>
-</section>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-<section id="game" hidden>
-<h2 id="level"></h2>
-<div id="stage"></div>
-<div id="fb" aria-live="polite"></div>
-<button id="next" hidden>Next ▶</button>
-</section>
+    <!-- Custom Modal for Confirmations (No alert/confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-fade-in">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Confirm Action</h3>
+            <p id="modal-message" class="text-slate-600 text-sm mb-6">Are you sure you want to proceed?</p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition">Confirm</button>
+            </div>
+        </div>
+    </div>
 
-<section id="end" hidden>
-<h2>Finished! Send your result</h2>
-<form action="https://formspree.io/f/mvznjpeg" method="POST" target="_blank" id="form">
-<input type="hidden" name="_subject" id="subject">
-<label for="name">Name</label>
-<input type="text" id="name" name="name" required>
-<label for="result">Your result (filled in automatically)</label>
-<textarea id="result" name="result" rows="14" readonly></textarea>
-<p><button type="submit" class="send">Send to my teacher</button></p>
-<p id="sent" hidden><b>A new tab has opened. Finish any check there and wait for the confirmation message. If no tab opened, allow pop-ups and press Send again.</b></p>
-</form>
-</section>
-</main>
+    <!-- Main Container -->
+    <div class="max-w-5xl mx-auto px-4 pt-6 sm:pt-8">
 
-<script>
-const $=id=>document.getElementById(id);
-const levels=['Level 1: Tap the bar','Level 2: Build the chart','Level 3: Build the sentence','Level 4: Spot the error','Level 5: Best overview'];
-const sports={t:'Gym members by activity (%)',l:['Yoga','Swimming','Cycling','Boxing','Dance'],v:[36,24,18,6,12],max:40};
-const city={t:'Visitors to five cities (millions)',l:['Rome','Cairo','Lima','Hanoi','Oslo'],v:[16,12,4,8,2],max:20};
+        <!-- Header & Player Info Card -->
+        <header class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold tracking-wide uppercase mb-2">
+                        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                        Global Success 10 • Unit 7
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        Viet Nam & International Organisations
+                    </h1>
+                    <p class="text-sm text-slate-500 mt-1">Interactive Vocabulary Flashcard & Quiz Game</p>
+                </div>
 
-const Q=[
- {L:0,type:'tap',c:sports,q:'This activity was twice as popular as Dance.',a:1},
- {L:0,type:'tap',c:sports,q:'Its figure was exactly half that of Yoga.',a:2},
- {L:0,type:'tap',c:sports,q:'This was the second least popular activity.',a:4},
- {L:0,type:'tap',c:city,q:'Its figure was exactly two thirds of the figure for Cairo.',a:3},
- {L:0,type:'tap',c:city,q:'It received four times as many visitors as Lima.',a:0},
+                <!-- Reset Game Button -->
+                <div class="flex items-center gap-2 self-start md:self-center">
+                    <button id="btn-reset-game" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        Reset Game
+                    </button>
+                </div>
+            </div>
 
- {L:1,type:'make',t:'Homes with a pet (%)',l:['Dogs','Cats','Fish'],v:[40,30,10],max:60,q:'Dogs were the most common pet, at 40%. The figure for cats was 10 points lower, while fish were only a quarter as common as dogs.'},
- {L:1,type:'make',t:'Cups sold per day',l:['Coffee','Tea','Juice'],v:[50,25,35],max:60,q:'Coffee sales stood at 50 cups, which was double the figure for tea. Juice sales were halfway between tea and 45 cups.'},
- {L:1,type:'make',t:'Car use (%)',l:['2000','2010','2020'],v:[20,35,55],max:60,q:'Car use started at a fifth, rose by 15 points over the first decade, and then climbed by a further 20 points.'},
+            <!-- Player Controls Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+                <!-- Editable Player Name -->
+                <div class="lg:col-span-2">
+                    <label for="player-name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Player Name <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
+                        </div>
+                        <input
+                            type="text"
+                            id="player-name"
+                            placeholder="Enter your full name..."
+                            class="w-full pl-9 pr-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium transition"
+                        />
+                    </div>
+                </div>
 
- {L:2,type:'order',a:['Yoga','was','by far','the most popular','activity,','at 36%.']},
- {L:2,type:'order',a:['The figure','for Rome','was','twice','as high as','that for Hanoi.']},
- {L:2,type:'order',a:['Car use','is','expected to','rise to','60% by 2030.']},
- {L:2,type:'order',a:['Dogs','were more common','than cats,','whereas','fish','were the least popular.']},
+                <!-- Uneditable Readonly Score Box -->
+                <div>
+                    <label for="score-box" class="flex items-center gap-1 text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i>
+                        Score (Read-Only)
+                    </label>
+                    <div class="relative">
+                        <input
+                            type="text"
+                            id="score-box"
+                            value="0"
+                            readonly
+                            aria-readonly="true"
+                            title="Score is automatically calculated and cannot be edited manually."
+                            class="score-readonly w-full px-4 py-2.5 rounded-xl text-center text-lg font-extrabold tracking-wide outline-none select-none"
+                        />
+                        <span class="absolute inset-y-0 right-3 flex items-center text-xs font-bold text-slate-400 pointer-events-none">PTS</span>
+                    </div>
+                </div>
 
- {L:3,type:'pick',q:'Which part is wrong?  "The number of visitors have increased significantly since 2010."',o:['The number of','have increased','significantly','since 2010'],a:1,why:'"The number of" takes a singular verb: has increased.'},
- {L:3,type:'pick',q:'Which part is wrong?  "Sales rose with 20% between 2005 and 2015."',o:['Sales rose','with 20%','between 2005','and 2015'],a:1,why:'Use "by" for the size of a change.'},
- {L:3,type:'pick',q:'Which part is wrong?  "The amount of students who chose art was the lowest."',o:['The amount of','who chose','was','the lowest'],a:0,why:'Students are countable: the number of.'},
- {L:3,type:'pick',q:'Which part is wrong?  "Tea was less popular as coffee in all three years."',o:['Tea was','less popular','as coffee','in all three years'],a:2,why:'Less popular THAN coffee.'},
- {L:3,type:'pick',q:'Which part is wrong?  "In 1990, the figure for men is much higher than that for women."',o:['In 1990','is much higher','than that','for women'],a:1,why:'A past year needs the past tense: was much higher.'},
+                <!-- Streak Counter -->
+                <div class="bg-amber-50 border border-amber-200/80 rounded-xl px-4 py-2 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">Streak</div>
+                        <div class="text-xl font-extrabold text-amber-900 flex items-center gap-1">
+                            <span id="streak-count">0</span>
+                            <span class="text-base">🔥</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">Mastered</div>
+                        <div class="text-sm font-bold text-amber-900">
+                            <span id="mastered-count">0</span> / <span id="total-cards-count">30</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
- {L:4,type:'pick',c:sports,q:'Choose the best overview.',o:['Overall, Yoga was 36% and Boxing was 6%.','Overall, Yoga was by far the most popular activity, while Boxing attracted the fewest members.','Overall, more people should try Boxing.'],a:1,why:'Two main features, no numbers, no opinion.'},
- {L:4,type:'pick',c:city,q:'Choose the best overview.',o:['Overall, Rome and Cairo were visited far more than the other cities, with Oslo the least popular.','Overall, the chart shows visitors to five cities.','Overall, Rome had 16 million, followed by Cairo with 12 million.'],a:0,why:'It groups the high cities and names the lowest, without figures.'},
- {L:4,type:'pick',c:{t:'Travel to school (%) in 2000 and 2020',l:['Bus 2000','Bus 2020','Bike 2000','Bike 2020'],v:[60,40,10,30],max:70},q:'Choose the best overview.',o:['Overall, the bus was 60% and then 40%.','Overall, cycling overtook the bus because it is healthy.','Overall, bus use fell and cycling grew, although the bus remained the more common choice.'],a:2,why:'It gives both trends and what stayed higher.'}
-];
+            <!-- Progress Bar -->
+            <div class="mt-4">
+                <div class="flex justify-between text-xs font-medium text-slate-500 mb-1">
+                    <span>Mastery Progress</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
 
-let soundOn=true,ac=null,streak=0;
-function beep(ok){
- if(!soundOn)return;
- const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
- ac=ac||new A();ac.resume();
- (ok?[523,659,784]:[220,165]).forEach((f,k)=>{
-  const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+k*.09;
-  o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+.18);
-  o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.2);
- });
-}
-function party(n){
- for(let k=0;k<n;k++){const b=el('span',null,'bit');b.style.left=Math.random()*100+'vw';b.style.animationDelay=Math.random()*.5+'s';
-  b.style.background=['#fb923c','#3b82f6','#4ade80','#facc15','#ef4444'][k%5];document.body.append(b);setTimeout(()=>b.remove(),2600)}
-}
-$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Sound: ON':'🔇 Sound: OFF'};
-let i=0,pts=[0,0,0,0,0],tot=[0,0,0,0,0],missed=[],t0=0,done=false,student='';
-Q.forEach(x=>tot[x.L]++);
+        <!-- Formspree Submission Bar -->
+        <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl shadow-md p-4 sm:p-5 mb-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-center sm:text-left">
+                <div class="hidden sm:flex w-10 h-10 rounded-xl bg-white/20 items-center justify-center shrink-0">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-sm sm:text-base">Ready to save your result?</h2>
+                    <p class="text-xs text-indigo-100">Submit your name, locked score, and full history log to Formspree.</p>
+                </div>
+            </div>
+            <button id="btn-submit-formspree" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm shadow-lg transition transform active:scale-95">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>Submit Score & History Log</span>
+            </button>
+        </div>
 
-function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
-function chart(c,tap){
- const box=el('div');box.append(el('b',c.t));
- const g=el('div',null,'chart');
- c.v.forEach((v,k)=>{
-  const col=el(tap?'button':'div',null,'col');
-  const b=el('div',null,'bar');b.style.height=(v/c.max*88)+'%';
-  col.append(el('span',String(v),'val'),b,el('span',c.l[k],'lab'));
-  if(tap)col.onclick=()=>tap(k,g);
-  g.append(col);
- });
- box.append(g);return box;
-}
-function finishQ(ok,msg){
- if(ok)pts[Q[i].L]++;else missed.push('Q'+(i+1)+' ('+levels[Q[i].L].split(': ')[1]+')');
- $('fb').textContent=(ok?'✔ Correct! ':'✘ Not quite. ')+(msg||'');
- streak=ok?streak+1:0;beep(ok);if(ok)party(24);
- $('score').textContent='⭐ '+pts.reduce((a,b)=>a+b)+'/'+Q.length+(streak>1?'  🔥 '+streak:'');
- $('crate').style.left=((i+1)/Q.length*92)+'%';
- $('next').hidden=false;$('next').focus();
-}
-function show(){
- const x=Q[i],s=$('stage');s.textContent='';$('fb').textContent='';$('next').hidden=true;
- $('level').textContent=levels[x.L];$('where').textContent='Question '+(i+1)+' of '+Q.length;
- if(x.type==='tap'){
-  s.append(el('p','Tap the bar: "'+x.q+'"'));
-  s.append(chart(x.c,(k,g)=>{
-   const cols=[...g.children];cols.forEach(c=>c.disabled=true);
-   cols[x.a].classList.add('right');if(k!==x.a)cols[k].classList.add('wrong');
-   finishQ(k===x.a,'Answer: '+x.c.l[x.a]+'.');
-  }));
- }
- if(x.type==='make'){
-  s.append(el('p','Read, then move the sliders to draw the chart.'),el('p',x.q,'box'));
-  const vals=x.l.map(()=>0),view=el('div');
-  const draw=()=>{view.textContent='';view.append(chart({t:x.t,l:x.l,v:vals,max:x.max}))};
-  draw();s.append(view);
-  const inputs=x.l.map((name,k)=>{
-   const lab=el('label',name),r=el('input');r.type='range';r.min=0;r.max=x.max;r.step=5;r.value=0;
-   r.oninput=()=>{vals[k]=+r.value;draw()};lab.append(r);s.append(lab);return r;
-  });
-  const b=el('button','Check my chart');
-  b.onclick=()=>{b.disabled=true;inputs.forEach(r=>r.disabled=true);
-   finishQ(vals.every((v,k)=>v===x.v[k]),'Answer: '+x.l.map((n,k)=>n+' '+x.v[k]).join(', ')+'.')};
-  s.append(b);
- }
- if(x.type==='order'){
-  s.append(el('p','Tap the pieces in the correct order. Tap a piece in your sentence to take it back.'));
-  const slot=el('div');slot.id='slot';const bank=el('div');s.append(slot,bank);
-  const mix=x.a.map((w,k)=>[w,k]);
-  do{mix.sort(()=>Math.random()-.5)}while(mix.every((m,k)=>m[1]===k));
-  const b=el('button','Check my sentence');b.disabled=true;
-  mix.forEach(([w])=>{
-   const c=el('button',w,'chip');
-   c.onclick=()=>{(c.parentNode===bank?slot:bank).append(c);b.disabled=bank.children.length>0};
-   bank.append(c);
-  });
-  b.onclick=()=>{const got=[...slot.children].map(c=>c.textContent).join(' ');
-   [...slot.children].forEach(c=>c.disabled=true);b.disabled=true;
-   finishQ(got===x.a.join(' '),'Answer: '+x.a.join(' '))};
-  s.append(b);
- }
- if(x.type==='pick'){
-  if(x.c)s.append(chart(x.c));
-  s.append(el('p',x.q));
-  const btns=x.o.map((o,k)=>{const b=el('button',o,'opt');
-   b.onclick=()=>{btns.forEach(z=>z.disabled=true);btns[x.a].classList.add('right');
-    if(k!==x.a)b.classList.add('wrong');finishQ(k===x.a,x.why)};
-   s.append(b);return b});
- }
-}
-function end(){
- done=true;
- const total=pts.reduce((a,b)=>a+b),sec=Math.round((Date.now()-t0)/1000),pc=Math.round(total/Q.length*100);
- const lines=['Student: '+student,'Date: '+new Date().toLocaleString('en-GB'),
-  'Total: '+total+'/'+Q.length+' ('+pc+'%)','Time: '+Math.floor(sec/60)+' min '+(sec%60)+' s',''];
- levels.forEach((n,k)=>lines.push(n+': '+pts[k]+'/'+tot[k]));
- lines.push('','Missed: '+(missed.join(', ')||'none'));
- $('result').value=lines.join('\n');
- $('name').value=student;
- $('game').hidden=true;$('end').hidden=false;party(120);$('where').textContent='Well done!';
-}
-$('go').onclick=()=>{
- student=$('who').value.trim();
- if(!student){$('need').hidden=false;return}
- t0=Date.now();$('start').hidden=true;$('game').hidden=false;show();
-};
-$('next').onclick=()=>{i++;i<Q.length?show():end()};
-$('form').onsubmit=()=>{
- const n=$('name').value.trim();
- $('result').value=$('result').value.replace(/^Student: .*/,()=>'Student: '+n);
- $('subject').value='Bar Chart Challenge: '+n;
- $('sent').hidden=false;
-};
-window.onbeforeunload=e=>{if(t0&&$('sent').hidden){e.preventDefault();e.returnValue=''}};
-</script>
+        <!-- Submission Status Banner -->
+        <div id="submission-status" class="hidden mb-6 p-4 rounded-xl border text-sm font-medium animate-fade-in"></div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap gap-2 mb-6" role="tablist">
+            <button data-tab="flashcards" class="tab-btn active flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition shadow-sm bg-indigo-600 text-white">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                Flashcards
+            </button>
+            <button data-tab="quiz" class="tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition shadow-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+                Quick Quiz
+            </button>
+            <button data-tab="history" class="tab-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition shadow-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+                <i data-lucide="history" class="w-4 h-4"></i>
+                History Log
+                <span id="history-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: FLASHCARDS MODE -->
+        <section id="tab-flashcards" class="tab-panel animate-fade-in">
+            <!-- Card Counter & Filter -->
+            <div class="flex items-center justify-between mb-3 px-1">
+                <div class="text-sm font-semibold text-slate-600">
+                    Card <span id="fc-current-index" class="text-indigo-700 font-bold">1</span> of <span id="fc-total">30</span>
+                    <span id="fc-mastered-pill" class="hidden ml-2 px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">✓ Mastered</span>
+                </div>
+                <div class="text-xs text-slate-500 hidden sm:flex items-center gap-1.5">
+                    <kbd class="px-2 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono">Space</kbd> Flip
+                    <kbd class="px-2 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono ml-2">←</kbd>
+                    <kbd class="px-2 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono">→</kbd> Navigate
+                </div>
+            </div>
+
+            <!-- 3D Flip Card -->
+            <div class="perspective-1000 w-full h-80 sm:h-96 mb-6 cursor-pointer" id="flashcard-container">
+                <div class="flip-card w-full h-full" id="flashcard">
+                    <div class="flip-card-inner">
+                        <!-- Front Side -->
+                        <div class="flip-card-front text-center">
+                            <span id="fc-pos" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-4">adj</span>
+                            <h2 id="fc-word" class="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-3 tracking-tight">international</h2>
+                            <p id="fc-ipa" class="text-lg sm:text-xl text-slate-500 font-mono mb-6">/ˌɪn.təˈnæʃ.ən.əl/</p>
+                            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-500 mt-auto">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                                Click or press Space to flip
+                            </div>
+                        </div>
+
+                        <!-- Back Side -->
+                        <div class="flip-card-back text-center">
+                            <div class="text-xs font-bold uppercase tracking-widest text-indigo-200 mb-2">Vietnamese Meaning</div>
+                            <h3 id="fc-meaning" class="text-2xl sm:text-4xl font-extrabold text-white mb-6">thuộc về quốc tế</h3>
+                            <div class="w-full max-w-lg bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-200 mb-1">Example Sentence</div>
+                                <p id="fc-example" class="text-sm sm:text-base text-white italic leading-relaxed">
+                                    "Viet Nam is an active member of many international organisations."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcard Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                <button id="btn-review-later" class="flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-sm border border-amber-300 transition active:scale-[0.98]">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    Review Later (+2 pts)
+                </button>
+                <button id="btn-got-it" class="flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition active:scale-[0.98]">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    Got It! (+10 pts)
+                </button>
+            </div>
+
+            <!-- Navigation Controls -->
+            <div class="flex items-center justify-between gap-3">
+                <button id="btn-prev" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Prev
+                </button>
+                <button id="btn-shuffle" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 font-semibold text-sm border border-indigo-200 shadow-sm transition">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    Shuffle
+                </button>
+                <button id="btn-next" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm transition">
+                    Next
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 2: QUICK QUIZ MODE -->
+        <section id="tab-quiz" class="tab-panel hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <span class="px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold uppercase tracking-wider">
+                        Multiple Choice • +15 pts
+                    </span>
+                    <button id="btn-quiz-next" class="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-800 transition">
+                        Skip / Next <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="text-center mb-8">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Choose the correct Vietnamese meaning for:</p>
+                    <h2 id="quiz-word" class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-2">organisation</h2>
+                    <div class="flex items-center justify-center gap-2 text-sm text-slate-500">
+                        <span id="quiz-pos" class="font-semibold text-indigo-600">(n)</span>
+                        <span id="quiz-ipa" class="font-mono">/ˌɔː.ɡən.aɪˈzeɪ.ʃən/</span>
+                    </div>
+                </div>
+
+                <!-- Quiz Options Grid -->
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Quiz Feedback Box -->
+                <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm font-medium text-center"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: HISTORY LOG -->
+        <section id="tab-history" class="tab-panel hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-lg">Activity & Score History Log</h3>
+                        <p class="text-xs text-slate-500">Every action is recorded and included when you submit to Formspree.</p>
+                    </div>
+                    <button id="btn-clear-history" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Clear History
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto max-h-96 custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Time</th>
+                                <th class="py-3 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Mode</th>
+                                <th class="py-3 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Word</th>
+                                <th class="py-3 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Action / Result</th>
+                                <th class="py-3 px-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Points</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="history-empty" class="p-10 text-center text-slate-400">
+                    <i data-lucide="clipboard-list" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+                    <p class="text-sm font-medium">No activity recorded yet. Start flipping flashcards or taking the quiz!</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. VOCABULARY DATA (Global Success 10 - Unit 7: 30 items)
+        // ============================================================
+        const VOCAB_DATA = [
+            { word: "international", pos: "adj", ipa: "/ˌɪn.təˈnæʃ.ən.əl/", meaning: "thuộc về quốc tế", example: "Viet Nam is an active member of many international organisations." },
+            { word: "organisation", pos: "n", ipa: "/ˌɔː.ɡən.aɪˈzeɪ.ʃən/", meaning: "tổ chức", example: "The UN is the largest international organisation in the world." },
+            { word: "promote", pos: "v", ipa: "/prəˈməʊt/", meaning: "thúc đẩy, quảng bá", example: "The project aims to promote peace and cooperation." },
+            { word: "peace", pos: "n", ipa: "/piːs/", meaning: "hòa bình", example: "All countries should work together for world peace." },
+            { word: "poverty", pos: "n", ipa: "/ˈpɒv.ə.ti/", meaning: "sự nghèo đói", example: "UNICEF helps reduce poverty among children worldwide." },
+            { word: "technical support", pos: "n.p", ipa: "/ˈtek.nɪ.kəl səˈpɔːt/", meaning: "hỗ trợ kỹ thuật", example: "The organisation provides technical support to developing countries." },
+            { word: "economic", pos: "adj", ipa: "/ˌiː.kəˈnɒm.ɪk/", meaning: "thuộc về kinh tế", example: "The country is experiencing rapid economic growth." },
+            { word: "economy", pos: "n", ipa: "/ɪˈkɒn.ə.mi/", meaning: "nền kinh tế", example: "Tourism plays an important role in the local economy." },
+            { word: "aim", pos: "v/n", ipa: "/eɪm/", meaning: "nhằm mục đích / mục tiêu", example: "Our main aim is to improve education in rural areas." },
+            { word: "commit", pos: "v", ipa: "/kəˈmɪt/", meaning: "cam kết", example: "The government has committed to protecting the environment." },
+            { word: "welcome", pos: "v", ipa: "/ˈwel.kəm/", meaning: "chào đón", example: "Viet Nam welcomes foreign investors to do business." },
+            { word: "enter", pos: "v", ipa: "/ˈen.tər/", meaning: "gia nhập, đi vào", example: "Local goods can now enter international markets more easily." },
+            { word: "invest", pos: "v", ipa: "/ɪnˈvest/", meaning: "đầu tư", example: "Many companies want to invest in renewable energy." },
+            { word: "investor", pos: "n", ipa: "/ɪnˈves.tər/", meaning: "nhà đầu tư", example: "Viet Nam offers attractive policies for foreign investors." },
+            { word: "competitive", pos: "adj", ipa: "/kəmˈpet.ɪ.tɪv/", meaning: "có tính cạnh tranh", example: "Our products need to be more competitive in the global market." },
+            { word: "essential", pos: "adj", ipa: "/ɪˈsen.ʃəl/", meaning: "thiết yếu, cần thiết", example: "Clean water is essential for human health." },
+            { word: "expert", pos: "n", ipa: "/ˈek.spɜːt/", meaning: "chuyên gia", example: "Health experts advised people to get vaccinated." },
+            { word: "disadvantaged", pos: "adj", ipa: "/ˌdɪs.ədˈvɑːn.tɪdʒd/", meaning: "thiệt thòi, kém may mắn", example: "The charity supports disadvantaged children in remote areas." },
+            { word: "relation", pos: "n", ipa: "/rɪˈleɪ.ʃən/", meaning: "mối quan hệ", example: "Viet Nam has good diplomatic relations with many nations." },
+            { word: "peacekeeping", pos: "adj/n", ipa: "/ˈpiːsˌkiː.pɪŋ/", meaning: "gìn giữ hòa bình", example: "Vietnamese soldiers have joined UN peacekeeping missions." },
+            { word: "benefit", pos: "n/v", ipa: "/ˈben.ɪ.fɪt/", meaning: "lợi ích / có lợi", example: "Both countries will benefit from this trade agreement." },
+            { word: "participate in", pos: "v.p", ipa: "/pɑːˈtɪs.ɪ.peɪt ɪn/", meaning: "tham gia vào", example: "Students are encouraged to participate in community activities." },
+            { word: "charity", pos: "n", ipa: "/ˈtʃær.ə.ti/", meaning: "tổ chức từ thiện", example: "She raised money for a local children's charity." },
+            { word: "donor", pos: "n", ipa: "/ˈdəʊ.nər/", meaning: "nhà tài trợ, người quyên góp", example: "Generous donors helped build a new school in the village." },
+            { word: "donate", pos: "v", ipa: "/dəʊˈneɪt/", meaning: "quyên góp, ủng hộ", example: "Many people donate books and clothes to flood victims." },
+            { word: "vaccine", pos: "n", ipa: "/ˈvæk.siːn/", meaning: "vắc-xin", example: "WHO helps distribute vaccines to poor countries." },
+            { word: "achieve", pos: "v", ipa: "/əˈtʃiːv/", meaning: "đạt được", example: "We worked hard to achieve our goals this year." },
+            { word: "destination", pos: "n", ipa: "/ˌdes.tɪˈneɪ.ʃən/", meaning: "điểm đến", example: "Ha Long Bay is a popular destination for international tourists." },
+            { word: "respectful", pos: "adj", ipa: "/rɪˈspekt.fəl/", meaning: "tôn trọng, lễ phép", example: "We should be respectful of other cultures and traditions." },
+            { word: "various", pos: "adj", ipa: "/ˈveə.ri.əs/", meaning: "đa dạng, khác nhau", example: "Students can join various clubs after school." }
+        ];
+
+        const FORMSPREE_ENDPOINT = "https://formspree.io/f/mvznjpeg";
+        const STORAGE_KEY = "gs10_unit7_vocab_state_v1";
+
+        // ============================================================
+        // 2. APPLICATION STATE
+        // ============================================================
+        let state = {
+            playerName: "",
+            score: 0,
+            streak: 0,
+            currentIndex: 0,
+            deck: [...VOCAB_DATA],
+            masteredWords: [],
+            historyLog: [],
+            currentQuiz: null,
+            quizAnswered: false
+        };
+
+        // Load state from localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.playerName = parsed.playerName || "";
+                    state.score = Number(parsed.score) || 0;
+                    state.streak = Number(parsed.streak) || 0;
+                    state.masteredWords = Array.isArray(parsed.masteredWords) ? parsed.masteredWords : [];
+                    state.historyLog = Array.isArray(parsed.historyLog) ? parsed.historyLog : [];
+                }
+            } catch (err) {
+                console.warn("Could not load saved state:", err);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    playerName: state.playerName,
+                    score: state.score,
+                    streak: state.streak,
+                    masteredWords: state.masteredWords,
+                    historyLog: state.historyLog
+                }));
+            } catch (err) {
+                console.warn("Could not save state:", err);
+            }
+        }
+
+        // ============================================================
+        // 3. UI HELPERS (Toast, Modal, Score Animation)
+        // ============================================================
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const colors = {
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white",
+                warning: "bg-amber-500 text-white",
+                info: "bg-indigo-600 text-white"
+            };
+            const toast = document.createElement("div");
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center justify-between gap-3 animate-fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById("confirm-modal");
+            document.getElementById("modal-title").textContent = title;
+            document.getElementById("modal-message").textContent = message;
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            const confirmBtn = document.getElementById("modal-confirm");
+            const cancelBtn = document.getElementById("modal-cancel");
+
+            const cleanup = () => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+                confirmBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            confirmBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function updateHeaderUI(popScore = false) {
+            document.getElementById("player-name").value = state.playerName;
+            const scoreBox = document.getElementById("score-box");
+            scoreBox.value = state.score;
+            if (popScore) {
+                scoreBox.classList.remove("score-pop");
+                void scoreBox.offsetWidth; // trigger reflow
+                scoreBox.classList.add("score-pop");
+            }
+
+            document.getElementById("streak-count").textContent = state.streak;
+            const total = VOCAB_DATA.length;
+            const mastered = state.masteredWords.length;
+            document.getElementById("mastered-count").textContent = mastered;
+            document.getElementById("total-cards-count").textContent = total;
+
+            const percent = Math.round((mastered / total) * 100);
+            document.getElementById("progress-percent").textContent = `${percent}%`;
+            document.getElementById("progress-bar").style.width = `${percent}%`;
+            document.getElementById("history-badge").textContent = state.historyLog.length;
+        }
+
+        function addHistoryEntry(mode, word, action, points) {
+            const now = new Date();
+            const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            state.historyLog.unshift({
+                timestamp,
+                mode,
+                word,
+                action,
+                points
+            });
+            saveState();
+            renderHistory();
+            updateHeaderUI(points > 0);
+        }
+
+        // ============================================================
+        // 4. FLASHCARDS LOGIC
+        // ============================================================
+        function renderFlashcard() {
+            const card = state.deck[state.currentIndex];
+            const cardEl = document.getElementById("flashcard");
+            cardEl.classList.remove("flipped");
+
+            document.getElementById("fc-current-index").textContent = state.currentIndex + 1;
+            document.getElementById("fc-total").textContent = state.deck.length;
+            document.getElementById("fc-word").textContent = card.word;
+            document.getElementById("fc-pos").textContent = card.pos;
+            document.getElementById("fc-ipa").textContent = card.ipa;
+            document.getElementById("fc-meaning").textContent = card.meaning;
+            document.getElementById("fc-example").textContent = `"${card.example}"`;
+
+            const pill = document.getElementById("fc-mastered-pill");
+            if (state.masteredWords.includes(card.word)) {
+                pill.classList.remove("hidden");
+            } else {
+                pill.classList.add("hidden");
+            }
+        }
+
+        function flipCard() {
+            document.getElementById("flashcard").classList.toggle("flipped");
+        }
+
+        function nextCard() {
+            state.currentIndex = (state.currentIndex + 1) % state.deck.length;
+            renderFlashcard();
+        }
+
+        function prevCard() {
+            state.currentIndex = (state.currentIndex - 1 + state.deck.length) % state.deck.length;
+            renderFlashcard();
+        }
+
+        function shuffleDeck() {
+            for (let i = state.deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+            }
+            state.currentIndex = 0;
+            renderFlashcard();
+            showToast("Deck shuffled!", "info");
+        }
+
+        function markGotIt() {
+            const card = state.deck[state.currentIndex];
+            const pts = 10;
+            state.score += pts;
+            state.streak += 1;
+
+            const isNewMastery = !state.masteredWords.includes(card.word);
+            if (isNewMastery) {
+                state.masteredWords.push(card.word);
+            }
+
+            addHistoryEntry("Flashcards", card.word, "Got It! (Mastered)", pts);
+            showToast(`+${pts} pts! Great job mastering "${card.word}"`, "success");
+
+            if (isNewMastery && state.masteredWords.length === VOCAB_DATA.length) {
+                showToast("🎉 Congratulations! You mastered all 30 Unit 7 words!", "success");
+            }
+
+            nextCard();
+        }
+
+        function markReviewLater() {
+            const card = state.deck[state.currentIndex];
+            const pts = 2;
+            state.score += pts;
+            state.streak = 0;
+
+            addHistoryEntry("Flashcards", card.word, "Review Later", pts);
+            showToast(`+${pts} pts! We'll keep "${card.word}" for review.`, "warning");
+            nextCard();
+        }
+
+        // ============================================================
+        // 5. QUICK QUIZ LOGIC
+        // ============================================================
+        function generateQuizQuestion() {
+            state.quizAnswered = false;
+            const correctItem = VOCAB_DATA[Math.floor(Math.random() * VOCAB_DATA.length)];
+            const options = [correctItem];
+
+            while (options.length < 4) {
+                const randomItem = VOCAB_DATA[Math.floor(Math.random() * VOCAB_DATA.length)];
+                if (!options.some(o => o.word === randomItem.word)) {
+                    options.push(randomItem);
+                }
+            }
+
+            // Shuffle options
+            options.sort(() => Math.random() - 0.5);
+            state.currentQuiz = { correct: correctItem, options };
+
+            document.getElementById("quiz-word").textContent = correctItem.word;
+            document.getElementById("quiz-pos").textContent = `(${correctItem.pos})`;
+            document.getElementById("quiz-ipa").textContent = correctItem.ipa;
+
+            const feedback = document.getElementById("quiz-feedback");
+            feedback.classList.add("hidden");
+
+            const optionsContainer = document.getElementById("quiz-options");
+            optionsContainer.innerHTML = "";
+
+            options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "quiz-opt-btn p-4 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-left font-semibold text-slate-800 text-sm sm:text-base transition";
+                btn.innerHTML = `<span class="inline-block w-6 h-6 rounded-full bg-white border border-slate-300 text-center text-xs leading-6 font-bold text-slate-500 mr-2">${String.fromCharCode(65 + idx)}</span> ${opt.meaning}`;
+                btn.onclick = () => handleQuizAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(selectedOpt, btnEl) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const correct = state.currentQuiz.correct;
+            const isCorrect = selectedOpt.word === correct.word;
+            const feedback = document.getElementById("quiz-feedback");
+            const allBtns = document.querySelectorAll(".quiz-opt-btn");
+
+            allBtns.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                const pts = 15;
+                state.score += pts;
+                state.streak += 1;
+                btnEl.classList.remove("bg-slate-50", "border-slate-200");
+                btnEl.classList.add("bg-emerald-100", "border-emerald-500", "text-emerald-900");
+                feedback.className = "p-4 rounded-xl text-sm font-semibold text-center bg-emerald-50 text-emerald-800 border border-emerald-200";
+                feedback.innerHTML = `✅ Correct! <strong>+${pts} pts</strong> — "${correct.word}" means <em>${correct.meaning}</em>.`;
+                addHistoryEntry("Quick Quiz", correct.word, "Correct Answer", pts);
+            } else {
+                state.streak = 0;
+                btnEl.classList.remove("bg-slate-50", "border-slate-200");
+                btnEl.classList.add("bg-rose-100", "border-rose-500", "text-rose-900");
+                feedback.className = "p-4 rounded-xl text-sm font-semibold text-center bg-rose-50 text-rose-800 border border-rose-200";
+                feedback.innerHTML = `❌ Not quite. The correct meaning of <strong>${correct.word}</strong> is <em>${correct.meaning}</em>.`;
+                addHistoryEntry("Quick Quiz", correct.word, "Incorrect Answer", 0);
+
+                // Highlight correct button
+                allBtns.forEach((b, i) => {
+                    if (state.currentQuiz.options[i].word === correct.word) {
+                        b.classList.add("bg-emerald-100", "border-emerald-500", "text-emerald-900");
+                    }
+                });
+            }
+
+            feedback.classList.remove("hidden");
+        }
+
+        // ============================================================
+        // 6. HISTORY LOG RENDER
+        // ============================================================
+        function renderHistory() {
+            const tbody = document.getElementById("history-tbody");
+            const emptyState = document.getElementById("history-empty");
+            tbody.innerHTML = "";
+
+            if (state.historyLog.length === 0) {
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            state.historyLog.forEach(entry => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50/80 transition";
+                const ptsBadge = entry.points > 0
+                    ? `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">+${entry.points}</span>`
+                    : `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">0</span>`;
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-xs font-mono text-slate-500 whitespace-nowrap">${entry.timestamp}</td>
+                    <td class="py-3 px-4 text-xs font-semibold text-indigo-600 whitespace-nowrap">${entry.mode}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${entry.word}</td>
+                    <td class="py-3 px-4 text-slate-600">${entry.action}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">${ptsBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ============================================================
+        // 7. FORMSPREE SUBMISSION
+        // ============================================================
+        async function submitToFormspree() {
+            const nameInput = document.getElementById("player-name");
+            const playerName = nameInput.value.trim();
+            const statusBanner = document.getElementById("submission-status");
+            const submitBtn = document.getElementById("btn-submit-formspree");
+
+            if (!playerName) {
+                nameInput.focus();
+                nameInput.classList.add("border-rose-500");
+                setTimeout(() => nameInput.classList.remove("border-rose-500"), 2000);
+                showToast("Please enter your Player Name before submitting!", "error");
+                return;
+            }
+
+            state.playerName = playerName;
+            saveState();
+
+            const formattedHistory = state.historyLog.length > 0
+                ? state.historyLog.map((h, i) => `${i + 1}. [${h.timestamp}] ${h.mode} | ${h.word} | ${h.action} (+${h.points} pts)`).join("\n")
+                : "No history actions recorded yet.";
+
+            const payload = {
+                name: playerName,
+                score: document.getElementById("score-box").value,
+                mastered: state.masteredWords.length,
+                total_cards: VOCAB_DATA.length,
+                submitted_at: new Date().toISOString(),
+                history_log: formattedHistory
+            };
+
+            // Show Sending State
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Sending...`;
+            lucide.createIcons();
+
+            statusBanner.className = "mb-6 p-4 rounded-xl border text-sm font-medium bg-indigo-50 border-indigo-200 text-indigo-800 flex items-center gap-2";
+            statusBanner.textContent = "Submitting your score and history log to Formspree...";
+            statusBanner.classList.remove("hidden");
+
+            try {
+                const response = await fetch(FORMSPREE_ENDPOINT, {
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    statusBanner.className = "mb-6 p-4 rounded-xl border text-sm font-semibold bg-emerald-50 border-emerald-200 text-emerald-800";
+                    statusBanner.innerHTML = `✅ Success! Result submitted for <strong>${playerName}</strong> (Score: <strong>${payload.score} PTS</strong>, Mastered: ${payload.mastered}/${payload.total_cards}).`;
+                    showToast("Score & History Log submitted successfully!", "success");
+                } else {
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData.error || `Server returned status ${response.status}`);
+                }
+            } catch (error) {
+                statusBanner.className = "mb-6 p-4 rounded-xl border text-sm font-semibold bg-rose-50 border-rose-200 text-rose-800";
+                statusBanner.innerHTML = `❌ Submission failed: ${error.message}. Please check your internet connection and try again.`;
+                showToast("Failed to submit to Formspree.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i> Submit Score & History Log`;
+                lucide.createIcons();
+            }
+        }
+
+        // ============================================================
+        // 8. TAB SWITCHING & EVENT LISTENERS
+        // ============================================================
+        function setupTabs() {
+            const tabBtns = document.querySelectorAll(".tab-btn");
+            const panels = document.querySelectorAll(".tab-panel");
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const target = btn.getAttribute("data-tab");
+
+                    tabBtns.forEach(b => {
+                        b.classList.remove("bg-indigo-600", "text-white");
+                        b.classList.add("bg-white", "text-slate-600", "border", "border-slate-200");
+                    });
+                    btn.classList.add("bg-indigo-600", "text-white");
+                    btn.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200");
+
+                    panels.forEach(p => p.classList.add("hidden"));
+                    document.getElementById(`tab-${target}`).classList.remove("hidden");
+
+                    if (target === "quiz" && !state.currentQuiz) {
+                        generateQuizQuestion();
+                    }
+                });
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            loadState();
+            updateHeaderUI();
+            renderFlashcard();
+            renderHistory();
+            setupTabs();
+
+            // Player Name input save
+            document.getElementById("player-name").addEventListener("input", (e) => {
+                state.playerName = e.target.value;
+                saveState();
+            });
+
+            // Flashcard events
+            document.getElementById("flashcard-container").addEventListener("click", flipCard);
+            document.getElementById("btn-got-it").addEventListener("click", markGotIt);
+            document.getElementById("btn-review-later").addEventListener("click", markReviewLater);
+            document.getElementById("btn-next").addEventListener("click", nextCard);
+            document.getElementById("btn-prev").addEventListener("click", prevCard);
+            document.getElementById("btn-shuffle").addEventListener("click", shuffleDeck);
+
+            // Quiz events
+            document.getElementById("btn-quiz-next").addEventListener("click", generateQuizQuestion);
+
+            // History Clear
+            document.getElementById("btn-clear-history").addEventListener("click", () => {
+                if (state.historyLog.length === 0) return;
+                openConfirmModal(
+                    "Clear History Log?",
+                    "This will remove all recorded activity entries from your log. Your score will stay the same.",
+                    () => {
+                        state.historyLog = [];
+                        saveState();
+                        renderHistory();
+                        updateHeaderUI();
+                        showToast("History log cleared.", "info");
+                    }
+                );
+            });
+
+            // Reset Game
+            document.getElementById("btn-reset-game").addEventListener("click", () => {
+                openConfirmModal(
+                    "Reset Entire Game?",
+                    "This will reset your score to 0, clear your streak, mastered cards, and history log.",
+                    () => {
+                        state.score = 0;
+                        state.streak = 0;
+                        state.masteredWords = [];
+                        state.historyLog = [];
+                        state.currentIndex = 0;
+                        state.deck = [...VOCAB_DATA];
+                        saveState();
+                        updateHeaderUI();
+                        renderFlashcard();
+                        renderHistory();
+                        document.getElementById("submission-status").classList.add("hidden");
+                        showToast("Game has been reset.", "info");
+                    }
+                );
+            });
+
+            // Formspree Submit
+            document.getElementById("btn-submit-formspree").addEventListener("click", submitToFormspree);
+
+            // Keyboard Shortcuts
+            document.addEventListener("keydown", (e) => {
+                const activeTag = document.activeElement.tagName.toLowerCase();
+                if (activeTag === "input" || activeTag === "textarea") return;
+
+                const flashcardsActive = !document.getElementById("tab-flashcards").classList.contains("hidden");
+                if (!flashcardsActive) return;
+
+                if (e.code === "Space") {
+                    e.preventDefault();
+                    flipCard();
+                } else if (e.code === "ArrowRight") {
+                    nextCard();
+                } else if (e.code === "ArrowLeft") {
+                    prevCard();
+                }
+            });
+        });
+    </script>
 </body>
 </html>
